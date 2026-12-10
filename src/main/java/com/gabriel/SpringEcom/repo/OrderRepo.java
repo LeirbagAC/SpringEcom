@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.UUID;
 
 @Repository
-public interface OrderRepo extends JpaRepository<Order , Integer> {
+public interface OrderRepo extends JpaRepository<Order , Long> {
     Page<Order> findAllByUserExternalId(UUID externalId, Pageable pageable);
     Page<Order> findByUser(User user , Pageable pageable);
 }
