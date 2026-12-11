@@ -2,7 +2,6 @@ package com.gabriel.SpringEcom.service;
 
 import com.gabriel.SpringEcom.exceptions.EmptyCartException;
 import com.gabriel.SpringEcom.exceptions.InactiveProductException;
-import com.gabriel.SpringEcom.exceptions.InsufficientStockException;
 import com.gabriel.SpringEcom.exceptions.NotFoundException;
 import com.gabriel.SpringEcom.mappers.OrderMapper;
 import com.gabriel.SpringEcom.model.*;
@@ -28,6 +27,7 @@ public class OrderService {
     private final OrderRepo orderRepo;
     private final CartRepo cartRepo;
     private final OrderMapper orderMapper;
+    private final StockReservationService stockReservationService;
 
     @Transactional
     public OrderResponseDTO placeOrder(User loggedUser) {
@@ -49,10 +49,7 @@ public class OrderService {
             Product product = cartItem.getProduct();
 
             if(!product.isActive()) throw new InactiveProductException(product.getId());
-            if(product.getStockQuantity() < cartItem.getQuantity()) throw new InsufficientStockException(product.getName(), product.getStockQuantity(), cartItem.getQuantity());
-
-            product.setStockQuantity(product.getStockQuantity() - cartItem.getQuantity());
-//            productRepo.save(product); Novamente, isso é redundante por conta do Dirty Checking causado pelo Transactional
+            stockReservationService.reserve(product.getId(), cartItem.getQuantity());
 
             OrderItem orderItem = OrderItem.builder()
                     .product(product)

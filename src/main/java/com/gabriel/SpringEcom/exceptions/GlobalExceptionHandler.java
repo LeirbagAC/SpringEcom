@@ -44,6 +44,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return problem;
     }
 
+    @ExceptionHandler(FaultInjectedException.class)
+    public ProblemDetail handleFaultInjected(FaultInjectedException ex, HttpServletRequest request) {
+        return build(HttpStatus.SERVICE_UNAVAILABLE, "Falha injetada", ex.getMessage(), request);
+    }
+
     @ExceptionHandler(DomainException.class)
     public ProblemDetail handleDomain(DomainException ex, HttpServletRequest request) {
         return build(HttpStatus.UNPROCESSABLE_ENTITY, "Regra de negócio violada", ex.getMessage(), request);
