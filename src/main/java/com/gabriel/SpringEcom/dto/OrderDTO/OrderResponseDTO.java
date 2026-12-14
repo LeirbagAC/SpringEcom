@@ -1,5 +1,7 @@
 package com.gabriel.SpringEcom.dto.OrderDTO;
 
+import com.gabriel.SpringEcom.model.enums.OrderStatus;
+
 import java.time.LocalDate;
 import java.util.List;
 
@@ -7,7 +9,7 @@ public record OrderResponseDTO(
         String orderId,
         String customerName,
         String email,
-        String status,
+        OrderStatus status,
         LocalDate orderDate,
         List<OrderItemResponseDTO> items
 ) {

@@ -1,5 +1,6 @@
 package com.gabriel.SpringEcom.model;
 
+import com.gabriel.SpringEcom.model.enums.OrderStatus;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -20,7 +21,9 @@ public class Order {
     private String orderId;
     private String customName;
     private String email;
-    private String status;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private OrderStatus status;
     private LocalDate orderDate;
 
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL)

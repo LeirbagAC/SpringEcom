@@ -6,6 +6,7 @@ import com.gabriel.SpringEcom.exceptions.NotFoundException;
 import com.gabriel.SpringEcom.mappers.OrderMapper;
 import com.gabriel.SpringEcom.model.*;
 import com.gabriel.SpringEcom.dto.OrderDTO.OrderResponseDTO;
+import com.gabriel.SpringEcom.model.enums.OrderStatus;
 import com.gabriel.SpringEcom.repo.CartRepo;
 import com.gabriel.SpringEcom.repo.OrderRepo;
 import com.gabriel.SpringEcom.repo.UserRepo;
@@ -42,7 +43,7 @@ public class OrderService {
         order.setOrderId(orderId);
         order.setEmail(email);
         order.setCustomName(username);
-        order.setStatus("Pedido Feito!");
+        order.setStatus(OrderStatus.CREATED);
         order.setOrderDate(LocalDate.now());
         order.setUser(userRepo.getReferenceById(userId));
 
