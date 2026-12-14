@@ -3,7 +3,7 @@ package com.gabriel.SpringEcom.controller.usersControllers;
 import com.gabriel.SpringEcom.dto.OrderDTO.OrderResponseDTO;
 import com.gabriel.SpringEcom.dto.UserDTO.RegisterRequestDTO;
 import com.gabriel.SpringEcom.dto.UserDTO.UserProfileResponseDTO;
-import com.gabriel.SpringEcom.model.enums.ChangeRoleDTO;
+import com.gabriel.SpringEcom.dto.UserDTO.ChangeRoleDTO;
 import com.gabriel.SpringEcom.service.UserService;
 import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
@@ -15,7 +15,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 import java.util.UUID;
 
 @RestController
