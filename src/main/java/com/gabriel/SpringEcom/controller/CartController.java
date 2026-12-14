@@ -19,25 +19,27 @@ public class CartController {
 
     @GetMapping
     public ResponseEntity<CartResponseDTO> getCart(@AuthenticationPrincipal UserPrincipal userPrincipal) {
-        CartResponseDTO response = cartService.getCart(userPrincipal.getUser());
+        CartResponseDTO response = cartService.getCart(
+                userPrincipal.getUserId(), userPrincipal.getDisplayName(), userPrincipal.getEmail());
         return ResponseEntity.ok(response);
     }
 
     @PostMapping("/add")
     public ResponseEntity<CartResponseDTO> addProductToCart(@RequestBody @Valid CartItemRequestDTO request, @AuthenticationPrincipal UserPrincipal userPrincipal) {
-        CartResponseDTO updatedCart = cartService.addProduct(request, userPrincipal.getUser());
+        CartResponseDTO updatedCart = cartService.addProduct(
+                request, userPrincipal.getUserId(), userPrincipal.getDisplayName(), userPrincipal.getEmail());
         return ResponseEntity.ok(updatedCart);
     }
 
     @DeleteMapping("/item/{productId}")
     public ResponseEntity<Void> removeItemFromCart(@PathVariable Long productId, @AuthenticationPrincipal UserPrincipal userPrincipal) {
-        cartService.removeItemFromCart(productId, userPrincipal.getUser());
+        cartService.removeItemFromCart(productId, userPrincipal.getUserId());
         return ResponseEntity.noContent().build();
     }
 
     @DeleteMapping("/items")
     public ResponseEntity<Void> clearCart(@AuthenticationPrincipal UserPrincipal userPrincipal) {
-        cartService.clearCart(userPrincipal.getUser());
+        cartService.clearCart(userPrincipal.getUserId());
         return ResponseEntity.noContent().build();
     }
 

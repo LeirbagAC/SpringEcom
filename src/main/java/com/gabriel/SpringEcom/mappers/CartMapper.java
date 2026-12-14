@@ -13,10 +13,10 @@ import java.util.List;
 @Mapper(componentModel = "spring", imports = {BigDecimal.class})
 public interface CartMapper {
 
-    @Mapping(source = "user.username", target = "username")
-    @Mapping(source = "user.email", target = "email")
+    @Mapping(target = "username", expression = "java(username)")
+    @Mapping(target = "email", expression = "java(email)")
     @Mapping(target = "totalPrice", expression = "java(calculateTotal(cart.getItems()))")
-    CartResponseDTO mapToCartResponseDTO(Cart cart);
+    CartResponseDTO mapToCartResponseDTO(Cart cart, String username, String email);
 
     @Mapping(source = "product.id", target = "productId")
     @Mapping(source = "product.name", target = "productName")

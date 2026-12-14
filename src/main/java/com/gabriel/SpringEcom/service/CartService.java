@@ -9,9 +9,9 @@ import com.gabriel.SpringEcom.mappers.CartMapper;
 import com.gabriel.SpringEcom.model.Cart;
 import com.gabriel.SpringEcom.model.CartItem;
 import com.gabriel.SpringEcom.model.Product;
-import com.gabriel.SpringEcom.model.User;
 import com.gabriel.SpringEcom.repo.CartRepo;
 import com.gabriel.SpringEcom.repo.ProductRepo;
+import com.gabriel.SpringEcom.repo.UserRepo;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -26,22 +26,23 @@ public class CartService {
 
     private final CartRepo cartRepo;
     private final ProductRepo productRepo;
+    private final UserRepo userRepo;
     private final CartMapper cartMapper;
 
     @Transactional(readOnly = true)
-    public CartResponseDTO getCart(User loggedUser) {
-        return cartRepo.findByUser(loggedUser)
-                .map(cartMapper::mapToCartResponseDTO)
+    public CartResponseDTO getCart(Long userId, String username, String email) {
+        return cartRepo.findByUserId(userId)
+                .map(cart -> cartMapper.mapToCartResponseDTO(cart, username, email))
                 .orElseGet(() -> new CartResponseDTO(
-                        loggedUser.getUsername(),
-                        loggedUser.getEmail(),
+                        username,
+                        email,
                         List.of(),
                         BigDecimal.ZERO
                 ));
     }
 
     @Transactional
-    public CartResponseDTO addProduct(CartItemRequestDTO request, User loggedUser) {
+    public CartResponseDTO addProduct(CartItemRequestDTO request, Long userId, String username, String email) {
 
         Product product = productRepo.findById(request.productId())
                 .orElseThrow(() -> new NotFoundException("Produto", request.productId()));
@@ -50,9 +51,9 @@ public class CartService {
             throw new InactiveProductException(product.getId());
         }
 
-        Cart cart = cartRepo.findByUser(loggedUser).orElseGet(() -> {
+        Cart cart = cartRepo.findByUserId(userId).orElseGet(() -> {
             Cart newCart = new Cart();
-            newCart.setUser(loggedUser);
+            newCart.setUser(userRepo.getReferenceById(userId));
             return cartRepo.save(newCart);
         });
 
@@ -79,20 +80,20 @@ public class CartService {
             cart.getItems().add(newItem);
         }
 
-        return cartMapper.mapToCartResponseDTO(cartRepo.save(cart));
+        return cartMapper.mapToCartResponseDTO(cartRepo.save(cart), username, email);
     }
 
     @Transactional
-    public void clearCart(User user) {
-        cartRepo.findByUser(user).ifPresent(cart -> {
+    public void clearCart(Long userId) {
+        cartRepo.findByUserId(userId).ifPresent(cart -> {
             cart.getItems().clear();
             cartRepo.save(cart);
         });
     }
 
     @Transactional
-    public void removeItemFromCart(Long productId, User user) {
-        Cart cart = cartRepo.findByUser(user)
+    public void removeItemFromCart(Long productId, Long userId) {
+        Cart cart = cartRepo.findByUserId(userId)
                 .orElseThrow(() -> new NotFoundException("Item do carrinho", productId));
 
         CartItem item = cart.getItems().stream()

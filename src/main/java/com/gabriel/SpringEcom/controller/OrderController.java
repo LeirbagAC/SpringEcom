@@ -22,7 +22,8 @@ public class OrderController {
 
     @PostMapping("place")
     public ResponseEntity<OrderResponseDTO> placeOrder(@AuthenticationPrincipal UserPrincipal userPrincipal) {
-        OrderResponseDTO orderResponseDTO = orderService.placeOrder(userPrincipal.getUser());
+        OrderResponseDTO orderResponseDTO = orderService.placeOrder(
+                userPrincipal.getUserId(), userPrincipal.getDisplayName(), userPrincipal.getEmail());
         return new ResponseEntity<>(orderResponseDTO, HttpStatus.CREATED);
     }
 
@@ -30,7 +31,7 @@ public class OrderController {
     public PagedModel<OrderResponseDTO> getAllOrderResponses(
             @AuthenticationPrincipal UserPrincipal userPrincipal,
             @ParameterObject @PageableDefault(size = 20, sort = "orderDate") Pageable pageable) {
-        return new PagedModel<>(orderService.getAllOrderResponses(userPrincipal.getUser(), pageable));
+        return new PagedModel<>(orderService.getAllOrderResponses(userPrincipal.getUserId(), pageable));
     }
 
 }

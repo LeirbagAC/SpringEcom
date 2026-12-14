@@ -24,7 +24,7 @@ public class UserController {
 
     @GetMapping
     public ResponseEntity<UserProfileResponseDTO> getProfile(@AuthenticationPrincipal UserPrincipal userPrincipal) {
-        UserProfileResponseDTO profile = userService.getProfile(userPrincipal.getUser().getId());
+        UserProfileResponseDTO profile = userService.getProfile(userPrincipal.getUserId());
         return ResponseEntity.ok(profile);
     }
 
@@ -32,7 +32,7 @@ public class UserController {
     //ele receba um novo token JWT com as informações atualizadas para facilitar meus testes nessa simulação.
     @PutMapping
     public ResponseEntity<UserProfileUpdateResponseDTO> updateMyProfile(@Valid @RequestBody UserProfileUpdateRequestDTO request, @AuthenticationPrincipal UserPrincipal userPrincipal) {
-        User updatedUser = userService.updateProfile(userPrincipal.getUser().getId(), request);
+        User updatedUser = userService.updateProfile(userPrincipal.getUserId(), request);
         String newToken = jwtService.generateToken(new UserPrincipal(updatedUser));
 
         UserProfileResponseDTO profileResponse = new UserProfileResponseDTO(
@@ -48,13 +48,13 @@ public class UserController {
 
     @PatchMapping("/password")
     public ResponseEntity<Void> changePassword(@Valid @RequestBody ChangePasswordRequestDTO request, @AuthenticationPrincipal UserPrincipal userPrincipal) {
-        userService.changePassword(userPrincipal.getUser().getId(), request);
+        userService.changePassword(userPrincipal.getUserId(), request);
         return ResponseEntity.noContent().build();
     }
 
     @DeleteMapping
     public ResponseEntity<Void> delete(@AuthenticationPrincipal UserPrincipal userPrincipal) {
-        userService.deleteCurrentUser(userPrincipal.getUser());
+        userService.deleteCurrentUser(userPrincipal.getUserId());
         return ResponseEntity.noContent().build();
     }
 

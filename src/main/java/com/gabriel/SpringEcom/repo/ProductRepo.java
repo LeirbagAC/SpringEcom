@@ -17,7 +17,7 @@ public interface ProductRepo extends JpaRepository<Product, Long> {
 
     Page<Product> findByActiveTrue(Pageable pageable);
 
-    Page<Product> findByUserAndActiveTrue(User user, Pageable pageable);
+    Page<Product> findByUserIdAndActiveTrue(Long userId, Pageable pageable);
 
     Optional<Product> findByIdAndActiveTrue(Long id);
 

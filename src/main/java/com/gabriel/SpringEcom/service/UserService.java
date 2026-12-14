@@ -53,8 +53,8 @@ public class UserService {
     }
 
     @Transactional
-    public void deleteCurrentUser(User loggedUser) {
-        deactivate(getUserById(loggedUser.getId()));
+    public void deleteCurrentUser(Long userId) {
+        deactivate(getUserById(userId));
     }
 
 

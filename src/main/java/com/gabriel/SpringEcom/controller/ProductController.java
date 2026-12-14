@@ -4,6 +4,7 @@ import com.gabriel.SpringEcom.dto.ProductDTO.ProductImageResponseDTO;
 import com.gabriel.SpringEcom.dto.ProductDTO.ProductRequestDTO;
 import com.gabriel.SpringEcom.dto.ProductDTO.ProductResponseDTO;
 import com.gabriel.SpringEcom.security.UserPrincipal;
+import com.gabriel.SpringEcom.model.enums.Role;
 import com.gabriel.SpringEcom.service.ProductService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -48,7 +49,7 @@ public class ProductController {
     public PagedModel<ProductResponseDTO> getMyProducts(
             @AuthenticationPrincipal UserPrincipal userPrincipal,
             @ParameterObject @PageableDefault(size = 20, sort = "name") Pageable pageable) { //@ParameterObject para deixar a interface do swagger correta
-        return new PagedModel<>(productService.getMyProducts(userPrincipal.getUser(), pageable));
+        return new PagedModel<>(productService.getMyProducts(userPrincipal.getUserId(), pageable));
     }
 
     @GetMapping("/search")
@@ -68,7 +69,7 @@ public class ProductController {
             @Valid @RequestBody ProductRequestDTO request,
             @AuthenticationPrincipal UserPrincipal principal) {
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(productService.addProduct(request, principal.getUser()));
+                .body(productService.addProduct(request, principal.getUserId()));
     }
 
     @PutMapping("/{productId}")
@@ -76,14 +77,16 @@ public class ProductController {
             @PathVariable Long productId,
             @Valid @RequestBody ProductRequestDTO request,
             @AuthenticationPrincipal UserPrincipal principal) {
-        return productService.updateProduct(productId, request, principal.getUser());
+        return productService.updateProduct(productId, request, principal.getUserId(),
+                principal.hasRole(Role.ADMIN.name()));
     }
 
     @DeleteMapping("/{productId}")
     public ResponseEntity<Void> deleteProduct(
             @PathVariable Long productId,
             @AuthenticationPrincipal UserPrincipal principal) {
-        productService.deleteProductById(productId, principal.getUser());
+        productService.deleteProductById(productId, principal.getUserId(),
+                principal.hasRole(Role.ADMIN.name()));
         return ResponseEntity.noContent().build();
     }
 
@@ -93,7 +96,8 @@ public class ProductController {
             @RequestPart("file") MultipartFile imageFile,
             @AuthenticationPrincipal UserPrincipal principal) throws IOException {
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(productService.addProductImage(productId, imageFile, principal.getUser()));
+                .body(productService.addProductImage(productId, imageFile, principal.getUserId(),
+                        principal.hasRole(Role.ADMIN.name())));
     }
 
     @GetMapping("/images/{imageId}")

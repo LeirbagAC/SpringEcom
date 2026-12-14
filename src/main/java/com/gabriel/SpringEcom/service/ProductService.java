@@ -9,11 +9,10 @@ import com.gabriel.SpringEcom.exceptions.NotFoundException;
 import com.gabriel.SpringEcom.mappers.ProductMapper;
 import com.gabriel.SpringEcom.model.Product;
 import com.gabriel.SpringEcom.model.ProductImage;
-import com.gabriel.SpringEcom.model.User;
-import com.gabriel.SpringEcom.model.enums.Role;
 import com.gabriel.SpringEcom.repo.CartItemRepo;
 import com.gabriel.SpringEcom.repo.ProductImageRepo;
 import com.gabriel.SpringEcom.repo.ProductRepo;
+import com.gabriel.SpringEcom.repo.UserRepo;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -35,6 +34,7 @@ public class ProductService {
     private final ProductRepo productRepo;
     private final ProductImageRepo productImageRepo;
     private final CartItemRepo cartItemRepo;
+    private final UserRepo userRepo;
     private final ProductMapper productMapper;
 
     @Transactional(readOnly = true)
@@ -44,8 +44,8 @@ public class ProductService {
     }
 
     @Transactional(readOnly = true)
-    public Page<ProductResponseDTO> getMyProducts(User loggedUser, Pageable pageable) {
-        return productRepo.findByUserAndActiveTrue(loggedUser, pageable)
+    public Page<ProductResponseDTO> getMyProducts(Long userId, Pageable pageable) {
+        return productRepo.findByUserIdAndActiveTrue(userId, pageable)
                 .map(productMapper::mapToProductResponseDTO);
     }
 
@@ -61,28 +61,29 @@ public class ProductService {
     }
 
     @Transactional
-    public ProductResponseDTO addProduct(ProductRequestDTO request, User user) {
+    public ProductResponseDTO addProduct(ProductRequestDTO request, Long userId) {
         Product product = new Product();
         productMapper.updateProductFromRequest(request, product);
         product.setReleaseDate(LocalDate.now());
-        product.setUser(user);
+        product.setUser(userRepo.getReferenceById(userId));
 
         return productMapper.mapToProductResponseDTO(productRepo.save(product));
     }
 
     @Transactional
-    public ProductResponseDTO updateProduct(Long productId, ProductRequestDTO request, User loggedUser) {
+    public ProductResponseDTO updateProduct(Long productId, ProductRequestDTO request,
+                                            Long userId, boolean isAdmin) {
         Product product = getActiveProduct(productId);
-        assertCanModify(product, loggedUser);
+        assertCanModify(product, userId, isAdmin);
 
         productMapper.updateProductFromRequest(request, product);
         return productMapper.mapToProductResponseDTO(product);
     }
 
     @Transactional
-    public void deleteProductById(Long productId, User loggedUser) {
+    public void deleteProductById(Long productId, Long userId, boolean isAdmin) {
         Product product = getActiveProduct(productId);
-        assertCanModify(product, loggedUser);
+        assertCanModify(product, userId, isAdmin);
 
         product.setActive(false);
         product.setStockQuantity(0);
@@ -90,9 +91,10 @@ public class ProductService {
     }
 
     @Transactional
-    public ProductImageResponseDTO addProductImage(Long productId, MultipartFile image, User loggedUser) throws IOException {
+    public ProductImageResponseDTO addProductImage(Long productId, MultipartFile image,
+                                                    Long userId, boolean isAdmin) throws IOException {
         Product product = getActiveProduct(productId);
-        assertCanModify(product, loggedUser);
+        assertCanModify(product, userId, isAdmin);
         validateImage(image);
 
         ProductImage productImage = new ProductImage();
@@ -126,9 +128,8 @@ public class ProductService {
                 .orElseThrow(() -> new NotFoundException("Produto", productId));
     }
 
-    private void assertCanModify(Product product, User loggedUser) {
-        boolean isOwner = product.getUser().getId().equals(loggedUser.getId());
-        boolean isAdmin = loggedUser.getRole() == Role.ADMIN;
+    private void assertCanModify(Product product, Long userId, boolean isAdmin) {
+        boolean isOwner = product.getUser().getId().equals(userId);
 
         if (!isOwner && !isAdmin) {
             throw ForbiddenOperationException.notOwner("produto");
