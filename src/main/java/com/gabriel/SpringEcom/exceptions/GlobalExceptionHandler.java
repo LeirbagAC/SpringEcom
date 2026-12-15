@@ -35,6 +35,13 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return build(HttpStatus.NOT_FOUND, "Recurso não encontrado", ex.getMessage(), request);
     }
 
+    @ExceptionHandler(OrderCreationException.class)
+    public ProblemDetail handleOrderCreation(OrderCreationException ex, HttpServletRequest request) {
+        log.error("Falha ao criar pedido em {}", request.getRequestURI(), ex);
+        return build(HttpStatus.INTERNAL_SERVER_ERROR, "Falha ao criar o pedido",
+                "Não foi possível concluir o pedido no momento. Tente novamente.", request);
+    }
+
     @ExceptionHandler(InsufficientStockException.class)
     public ProblemDetail handleInsufficientStock(InsufficientStockException ex, HttpServletRequest request) {
         ProblemDetail problem = build(HttpStatus.CONFLICT, "Estoque insuficiente", ex.getMessage(), request);

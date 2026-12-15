@@ -1,5 +1,8 @@
 package com.gabriel.SpringEcom.exceptions;
 
+import lombok.Getter;
+
+@Getter
 public class InsufficientStockException extends DomainException {
     private final String productName;
     private final int currentStock;
@@ -12,8 +15,4 @@ public class InsufficientStockException extends DomainException {
         this.currentStock = currentStock;
         this.requested = requested;
     }
-
-    public String getProductName() { return productName; }
-    public int getCurrentStock() { return currentStock; }
-    public int getRequested() { return requested; }
 }
