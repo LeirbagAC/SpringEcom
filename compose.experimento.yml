@@ -65,8 +65,8 @@ services:
         limits:
           cpus: "${DB_CPUS:-1.0}"
           memory: "${DB_MEM:-1G}"
-#    ports:
-#      - "127.0.0.1:3306:3306"
+    ports:
+      - "127.0.0.1:3306:3306"
 
 networks:
   backend:
