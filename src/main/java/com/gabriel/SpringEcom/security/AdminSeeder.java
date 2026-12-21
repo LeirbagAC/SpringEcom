@@ -6,9 +6,11 @@ import com.gabriel.SpringEcom.repo.UserRepo;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 @Configuration
+//@Profile("!experimento") // Permite que o seeder seja executado apenas quando o perfil não for "experimento"
 public class AdminSeeder {
 
     @Bean

@@ -105,10 +105,20 @@ O Compose inicia a aplicação e um MySQL 8.4, cria o volume persistente `mysql_
 Para executar somente a configuração base, sem o override:
 
 ```bash
-docker compose -f docker-compose.yml up --build
+docker compose -f docker-compose.yaml up --build
 ```
 
 Nesse caso, o perfil padrão é `prod`, que valida o schema existente (`ddl-auto=validate`) e desabilita Swagger UI e os documentos OpenAPI. A API continua disponível em `http://localhost:8080`.
+
+### Perfil de experimento
+
+Para recriar o banco e iniciar o ambiente determinístico do experimento:
+
+```bash
+./scripts/reset.sh
+```
+
+O reset remove os volumes do Compose antes de iniciar os serviços, reaplicando as migrações e o seed do perfil `experimento`. Os usuários de teste vão de `user0001@experimento.local` a `user0500@experimento.local`; todos usam a senha `Experimento123!`. O vendedor seed é `vendedor@experimento.local` e usa a mesma senha.
 
 ## Configuração de ambiente
 

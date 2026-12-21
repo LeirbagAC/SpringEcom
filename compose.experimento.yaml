@@ -52,7 +52,7 @@ services:
       MYSQL_USER: ${MYSQL_USER}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD}
     volumes:
-      - mysql_data:/var/lib/mysql
+      - mysql_data_experimento:/var/lib/mysql
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
       interval: 10s
@@ -72,4 +72,5 @@ networks:
   backend:
 
 volumes:
-  mysql_data:
+  mysql_data_experimento:
+    name: springecom-experimento-mysql-data
