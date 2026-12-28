@@ -1,7 +1,6 @@
 package com.gabriel.SpringEcom.repo;
 
 import com.gabriel.SpringEcom.model.Product;
-import com.gabriel.SpringEcom.model.User;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -25,8 +24,8 @@ public interface ProductRepo extends JpaRepository<Product, Long> {
     @Modifying(flushAutomatically = true)
     @Query("""
             UPDATE Product p
-            SET p.stockQuantity = p.stockQuantity - :quantity,
-                p.productAvailable = CASE WHEN p.stockQuantity > :quantity THEN true ELSE false END
+            SET p.productAvailable = CASE WHEN p.stockQuantity > :quantity THEN true ELSE false END,
+                p.stockQuantity = p.stockQuantity - :quantity
             WHERE p.id = :productId AND p.stockQuantity >= :quantity
             """)
     int reserveStock(@Param("productId") Long productId, @Param("quantity") int quantity);
