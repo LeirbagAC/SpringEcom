@@ -51,6 +51,16 @@ export default function (data) {
   };
   const productId = userIndex + 1;
 
+  const clearResponse = http.del(
+    `${BASE_URL}/cart/items`,
+    null,
+    { headers, tags: { name: 'prep' } },
+  );
+  check(clearResponse, {
+    'cart/items retorna 204': (res) => res.status === 204,
+    'cart/items não retorna 5xx': (res) => res.status < 500,
+  });
+
   const addResponse = http.post(
     `${BASE_URL}/cart/add`,
     JSON.stringify({ productId, quantity: 1 }),

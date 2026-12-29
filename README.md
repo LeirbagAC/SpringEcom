@@ -112,13 +112,39 @@ Nesse caso, o perfil padrão é `prod`, que valida o schema existente (`ddl-auto
 
 ### Perfil de experimento
 
-Para recriar o banco e iniciar o ambiente determinístico do experimento:
+Crie/configure o `.env` conforme `.env.example`. Construa a imagem e recrie o banco do zero:
 
 ```bash
+./scripts/build.sh
 ./scripts/reset.sh
 ```
 
-O reset remove os volumes do Compose antes de iniciar os serviços, reaplicando as migrações e o seed do perfil `experimento`. Os usuários de teste vão de `user0001@experimento.local` a `user0500@experimento.local`; todos usam a senha `Experimento123!`. O vendedor seed é `vendedor@experimento.local` e usa a mesma senha.
+O reset exige a imagem `springecom:experimento` previamente construída, remove os volumes do Compose e aguarda os serviços iniciarem. Os usuários de teste vão de `user0001@experimento.local` a `user0500@experimento.local`; todos usam a senha `Experimento123!`. O vendedor seed é `vendedor@experimento.local` e usa a mesma senha.
+
+Com a API e o banco ativos, instale o [k6](https://grafana.com/docs/k6/latest/set-up/install-k6/) e execute o smoke test de 30 segundos:
+
+```bash
+k6 run scripts/smoke.js
+```
+
+O smoke usa três usuários de teste, limpa o carrinho de cada usuário antes de cada iteração e verifica as respostas de carrinho e pedido. Para conferir a consistência dos estoques, pedidos e carrinhos:
+
+```bash
+docker compose -f docker-compose.yaml -f compose.experimento.yaml exec -T mysql \
+  sh -c 'mysql -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE"' \
+  < scripts/verificar-consistencia.sql
+```
+
+Cada verificação retorna `PASS` ou `FAIL`; execute-a após o smoke test.
+
+O perfil experimental permite configurar a injeção de falhas pelas variáveis:
+
+| Variável | Valores/uso | Padrão |
+|---|---|---|
+| `FAULT_MODE` | `NONE`, `DELAY` ou `ERROR` | `NONE` |
+| `FAULT_DELAY_MS` | Duração do atraso em milissegundos quando `FAULT_MODE=DELAY` | `800` |
+| `FAULT_ERROR_PROBABILITY` | Probabilidade entre `0.0` e `1.0` quando `FAULT_MODE=ERROR` | `0.0` |
+| `FAULT_SEED` | Semente para reproduzir a sequência de erros | `42` |
 
 ## Configuração de ambiente
 

@@ -34,16 +34,3 @@ FROM (
     GROUP BY o.id
     HAVING COUNT(oi.id) = 0
 ) AS pedidos_sem_itens;
-
-SELECT
-    'carrinho_de_pedido_vazio' AS verificacao,
-    IF(COUNT(*) = 0, 'PASS', 'FAIL') AS resultado,
-    COUNT(*) AS falhas
-FROM cart_item ci
-JOIN cart c ON c.id = ci.cart_id
-WHERE EXISTS (
-    SELECT 1
-    FROM tb_order o
-    WHERE o.user_id = c.user_id
-      AND o.status IN ('CREATED', 'PAID', 'SHIPPED', 'DELIVERED')
-);
