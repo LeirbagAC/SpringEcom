@@ -13,7 +13,7 @@ SELECT
     b'1',
     CONCAT('user', LPAD(numbers.n, 4, '0'), '@experimento.local'),
     UNHEX(LPAD(HEX(numbers.n + 1), 32, '0')),
-    '$2a$10$GZDHttKame6Br7u0VMMDP.1zYSdRpcy/TxMqc2Jls0Hwq4WL.N0IK',
+    '$2a$10$GZDHttKame6Br7u0VMMDP.1zYSdRpcy/TxMqc2Jls0Hwq4WL.N0IK', #Experimento123!
     'USER',
     CONCAT('user', LPAD(numbers.n, 4, '0'))
 FROM (

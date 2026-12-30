@@ -9,4 +9,4 @@ if ! docker image inspect springecom:experimento >/dev/null 2>&1; then
 fi
 
 docker compose -f docker-compose.yaml -f compose.experimento.yaml down -v
-docker compose -f docker-compose.yaml -f compose.experimento.yaml up -d --wait
+docker compose -f docker-compose.yaml -f compose.experimento.yaml up -d --build --wait
